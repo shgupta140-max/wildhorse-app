@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Enquiry - Mochi Space</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tooplate-mochi-space.css') }}">
+</head>
+<body>
+
+<section class="download-cta">
+    <div class="cta-content">
+        <h2>Check Your Submission 🔍</h2>
+        <p>Enter your details to find your record</p>
+
+       <form method="POST" style="margin-top:20px; max-width:500px; margin:auto;">
+    
+    <input type="text" name="name" placeholder="Enter Name" required
+           style="width:100%; padding:12px; margin-bottom:10px; border-radius:12px; border:none;">
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">
+        Search 🔍
+    </button>
+</form>
+{% if found == True %}
+    <div style="margin-top:20px;">
+        <h3>✅ Records Found</h3>
+
+        {% for user in users %}
+            <div style="margin-bottom:15px; padding:10px; background:#fff; border-radius:10px;">
+                <p><strong>Name:</strong> {{ user[1] }}</p>
+                <p><strong>Message:</strong> {{ user[2] }}</p>
+                <p><strong>Created At:</strong> {{ user[3] }}</p>
+            </div>
+        {% endfor %}
+    </div>
+
+{% elif found == False %}
+    <div style="margin-top:20px;">
+        <h3>❌ No Record Found</h3>
+    </div>
+{% endif %}
+
+        <a href="/" class="btn btn-secondary" style="margin-top:20px;">Back Home</a>
+    </div>
+</section>
+
+</body>
+</html>

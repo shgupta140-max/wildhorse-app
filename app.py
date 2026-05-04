@@ -5,7 +5,7 @@ import os
 import sqlite3
 import logging
 import time
-from datetime import datetime
+from datetime import datetime, UTC
 
 from flask import Flask, render_template, request, jsonify, Response
 from prometheus_client import Counter, Gauge, generate_latest, CONTENT_TYPE_LATEST
@@ -93,7 +93,7 @@ def submit():
     cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO submissions (name, message, created_at) VALUES (?, ?, ?)",
-        (name, message, datetime.utcnow().isoformat())
+        (name, message, datetime.now(UTC).isoformat())
     )
     conn.commit()
     conn.close()
@@ -102,6 +102,29 @@ def submit():
     logging.info(f"New submission from {name}")
 
     return render_template("submit.html")
+
+@app.route("/enquiry", methods=["GET", "POST"])
+def enquiry():
+    if request.method == "POST":
+        name = request.form.get("name")
+
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT * FROM submissions WHERE name=?",
+            (name,)
+        )
+        results = cursor.fetchall()   # <-- multiple possible matches
+
+        conn.close()
+
+        if results:
+            return render_template("enquiry.html", found=True, users=results)
+        else:
+            return render_template("enquiry.html", found=False)
+
+    return render_template("enquiry.html", found=None)
 
 @app.route("/metrics")
 def metrics():
